@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chart Report Generator</title>
+    <link rel="stylesheet" href="aichart-styles.css">
+</head>
+<body class="arc-body">
+
+<div class="arc-container">
+    <div class="arc-header">
+        <h2>AI Chart Report Generator</h2>
+        <p>Upload a CSV file and provide a title to generate an AI-powered report with charts and summaries.</p>
+    </div>
+
+    <div class="arc-controls">
+        <div class="arc-control-step">
+            <label for="csv_file_input" class="arc-control-label">
+                <span class="arc-step-indicator">1</span> Upload Your Data
+            </label>
+            <div class="arc-file-input-container">
+                <input type="file" id="csv_file_input" class="arc-file-input" accept=".csv">
+                <label for="csv_file_input" class="arc-file-input-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 6.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V11a.5.5 0 0 1-1 0V9.5H6a.5.5 0 0 1 0-1h1.5V7a.5.5 0 0 1 .5-.5z"/>
+                        <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>
+                    </svg>
+                    Choose CSV File
+                </label>
+                <span id="file_name_display" class="arc-file-name-display">No file chosen</span>
+            </div>
+        </div>
+        <div class="arc-control-step">
+            <label for="report_header_input" class="arc-control-label">
+                <span class="arc-step-indicator">2</span> Provide a Title
+            </label>
+            <textarea id="report_header_input" class="arc-report-header-input" placeholder="Enter report title here (e.g., 'Quarterly Sales Report')"></textarea>
+        </div>
+    </div>
+
+    <div class="arc-fab-container">
+        <button type="button" id="openAiTableBtn" class="arc-generate-btn" title="Generate AI Report">
+            Generate AI Report
+        </button>
+    </div>
+
+    <div class="arc-preview-section">
+        <h3>Data Preview</h3>
+        <div class="arc-table-wrapper">
+            <table class="arc-preview-table">
+                <thead id="preview_header"></thead>
+                <tbody id="preview_body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('csv_file_input');
+        const previewHeader = document.getElementById('preview_header');
+        const previewBody = document.getElementById('preview_body');
+        const openAiTableBtn = document.getElementById('openAiTableBtn');
+        const reportHeaderInput = document.getElementById('report_header_input');
+        const fileNameDisplay = document.getElementById('file_name_display');
+        let tableData = [];
+        let tableHeaders = [];
+
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                fileNameDisplay.textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const text = e.target.result;
+                    processCsvText(text);
+                };
+                reader.readAsText(file);
+            } else {
+                fileNameDisplay.textContent = 'No file chosen';
+            }
+        });
+
+        function processCsvText(text) {
+            const lines = text.split(/\r\n|\n/);
+            let headerIndex = -1;
+            let reportTitle = [];
+            const headerKeywords = ['date', 'party', 'name', 'reference', 'project', 'total', 'customer', 'id'];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].toLowerCase();
+                const commaCount = lines[i].split(',').length - 1;
+                let matches = 0;
+                headerKeywords.forEach(keyword => {
+                    if (line.includes(keyword)) matches++;
+                });
+
+                if (matches >= 3 && commaCount > 3) {
+                    headerIndex = i;
+                    break;
+                } else {
+                    const cleanLine = lines[i].replace(/,/g, ' ').trim();
+                    if (cleanLine) {
+                       reportTitle.push(cleanLine);
+                    }
+                }
+            }
+
+            if (headerIndex === -1) {
+                alert("Could not automatically detect the header row. Please ensure the CSV is well-formed.");
+                return;
+            }
+
+            reportHeaderInput.value = reportTitle.join('\n');
+
+            const dataLines = [];
+            const footerKeywords = ['total', 'grand total', 'debit note'];
+            for (let i = headerIndex; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                const lowerLine = line.toLowerCase();
+                
+                if (footerKeywords.some(keyword => lowerLine.startsWith(`"", "${keyword}"`) || lowerLine.startsWith(keyword))) {
+                    break;
+                }
+                dataLines.push(line);
+            }
+
+            const csvToParse = dataLines.join('\n');
+
+            Papa.parse(csvToParse, {
+                header: true,
+                skipEmptyLines: true,
+                transformHeader: header => header.trim(),
+                complete: function(results) {
+                    let headers = results.meta.fields;
+                    let data = results.data;
+
+                    const nonEmptyHeaders = headers.filter(h => h && h.trim() !== '');
+                    
+                    if (nonEmptyHeaders[0] && data.every((row, index) => String(row[nonEmptyHeaders[0]]).trim() === String(index + 1))) {
+                        nonEmptyHeaders.shift(); 
+                    }
+
+                    const cleanedData = data.map(row => {
+                        const newRow = {};
+                        nonEmptyHeaders.forEach(header => {
+                            newRow[header] = row[header] || '';
+                        });
+                        return newRow;
+                    });
+
+                    tableData = cleanedData;
+                    tableHeaders = nonEmptyHeaders;
+                    renderPreview(tableData, tableHeaders);
+                }
+            });
+        }
+
+        function renderPreview(data, headers) {
+            previewHeader.innerHTML = '';
+            previewBody.innerHTML = '';
+
+            let headerRow = '<tr>';
+            headers.forEach(header => {
+                headerRow += `<th>${header}</th>`;
+            });
+            headerRow += '</tr>';
+            previewHeader.innerHTML = headerRow;
+
+            data.forEach(row => {
+                let bodyRow = '<tr>';
+                headers.forEach(header => {
+                    bodyRow += `<td>${row[header] || ''}</td>`;
+                });
+                bodyRow += '</tr>';
+                previewBody.innerHTML += bodyRow;
+            });
+        }
+
+        openAiTableBtn.onclick = function () {
+            if (tableData.length === 0) {
+                alert("Please select a CSV file first.");
+                return;
+            }
+
+            const csvData = Papa.unparse({
+                fields: tableHeaders,
+                data: tableData
+            });
+            const headerData = reportHeaderInput.value || "AI Data Report";
+
+            var reportTab = window.open('ai_report.html', '_blank');
+            
+            function sendData() {
+                console.log("Sending cleaned CSV data to ai_report.html");
+                reportTab.postMessage({ type: "table_csv", csv: csvData, header: headerData }, "*");
+            }
+            
+            setTimeout(sendData, 1000);
+        };
+    });
+</script>
+
+</body>
+</html>

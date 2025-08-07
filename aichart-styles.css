@@ -1,0 +1,219 @@
+/* Universal Box Sizing */
+html {
+    box-sizing: border-box;
+}
+
+*, *:before, *:after {
+    box-sizing: inherit;
+}
+
+/* General Body Styles */
+body.arc-body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 20px;
+    background-color: #f0f2f5;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Main Container */
+.arc-container {
+    max-width: 960px;
+    margin: 20px auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e8e8e8;
+}
+
+/* Header Section */
+.arc-header h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 8px;
+}
+
+.arc-header p {
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 25px;
+}
+
+/* Controls Section for File Input and Textarea */
+.arc-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 30px;
+    padding: 25px;
+    background-color: #f9fafb;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.arc-control-step {
+    display: flex;
+    flex-direction: column;
+}
+
+.arc-control-label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.arc-step-indicator {
+    display: inline-block;
+    background-color: #4f46e5;
+    color: #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    font-weight: 700;
+    margin-right: 10px;
+    font-size: 12px;
+}
+
+/* Custom File Input */
+.arc-file-input-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.arc-file-input {
+    display: none; /* Hide the actual input */
+}
+
+.arc-file-input-button {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    color: #374151;
+    transition: background-color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+}
+
+.arc-file-input-button:hover {
+    background-color: #f3f4f6;
+    border-color: #a5b4fc;
+}
+
+.arc-file-input-button svg {
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+}
+
+.arc-file-name-display {
+    margin-left: 15px;
+    font-size: 14px;
+    color: #6b7280;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Textarea */
+.arc-report-header-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    height: 90px;
+    resize: vertical;
+}
+
+.arc-report-header-input:hover {
+    border-color: #a5b4fc;
+}
+
+.arc-report-header-input:focus {
+    outline: none;
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+/* Floating Action Button */
+.arc-fab-container {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    z-index: 1000;
+}
+
+.arc-generate-btn {
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background-color: #4f46e5; /* Simplified solid color */
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15); /* Softer shadow */
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.arc-generate-btn:hover {
+    background-color: #4338ca; /* Darken on hover */
+    transform: translateY(-1px); /* Subtle lift */
+}
+
+/* Data Preview Section */
+.arc-preview-section h3 {
+    font-size: 22px;
+    color: #1a202c;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #e8e8e8;
+    padding-bottom: 10px;
+}
+
+.arc-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.arc-preview-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+.arc-preview-table th, .arc-preview-table td {
+    border: 1px solid #e2e8f0;
+    padding: 12px 15px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.arc-preview-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.arc-preview-table tbody tr:nth-child(even) {
+    background-color: #fdfdfe;
+}
+
+.arc-preview-table tbody tr:hover {
+    background-color: #f1f5f9;
+}

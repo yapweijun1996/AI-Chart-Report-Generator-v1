@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gemini AI Report (Table to Chart & Summary)</title>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: sans-serif;
+            margin: 0px;
+        }
+        .container-fluid {
+            padding-right: 15px;
+            padding-left: 15px;
+            margin-right: auto;
+            margin-left: auto;
+        }
+        .mt-3 {
+            margin-top: 1rem;
+        }
+        .card {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 2px 4px 6px rgba(0,0,0,.1);
+            background: white;
+        }
+        .card-header {
+            padding: 10px 15px;
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+        }
+        .card-body {
+            padding: 15px;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .col-md-4, .col-lg-8, .col-lg-4 {
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .col-md-12 {
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+            padding-right: 20px;
+        }
+        
+        #todoList{
+        	margin: 0;
+        }
+        
+        .bi-arrow-clockwise{
+        	margin-bottom: -3px;
+        }
+        
+        .regenerate-chart-btn:hover{
+			background-color: white;
+			box-sizing: border-box;
+        }
+        
+        @media (min-width: 768px) {
+            .col-md-4 {
+                flex: 0 0 33.333333%;
+                max-width: 33.333333%;
+            }
+        }
+        @media (min-width: 992px) {
+            .col-lg-8 {
+                flex: 0 0 66.666667%;
+                max-width: 66.666667%;
+            }
+            .col-lg-4 {
+                flex: 0 0 33.333333%;
+                max-width: 33.333333%;
+            }
+        }
+        .form-label {
+            margin-bottom: .5rem;
+        }
+        .form-select, .form-control {
+            display: block;
+            width: 300px;
+            padding: .375rem .75rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #495057;
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid #ced4da;
+            border-radius: .25rem;
+            margin-top: 10px;
+        }
+        .btn {
+            display: inline-block;
+            font-weight: 400;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            user-select: none;
+            border: 1px solid transparent;
+            padding: .375rem .75rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            border-radius: .25rem;
+        }
+        .btn-primary {
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-success {
+            color: #fff;
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        .btn-sm {
+            padding: .25rem .5rem;
+            font-size: .875rem;
+            line-height: 1.5;
+            border-radius: .2rem;
+        }
+        .btn-outline-secondary {
+            color: #6c757d;
+            background-color: transparent;
+            border-color: #6c757d;
+        }
+        .alert {
+            position: relative;
+            padding: .75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: .25rem;
+        }
+        .alert-info {
+            color: #0c5460;
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+        }
+        .alert-danger {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .h5 {
+            font-size: 1.25rem;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .position-relative {
+            position: relative;
+        }
+        .d-flex {
+            display: flex;
+        }
+        .justify-content-between {
+            justify-content: space-between;
+        }
+        .align-items-center {
+            align-items: center;
+        }
+        .list-group {
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+        .list-group-item {
+            position: relative;
+            display: block;
+            padding: .75rem 1.25rem;
+            margin-bottom: -1px;
+            background-color: #fff;
+            border: 1px solid rgba(0,0,0,.125);
+        }
+        .text-muted { color: #6c757d !important; }
+        .text-primary { color: #007bff !important; }
+        .text-success { color: #28a745 !important; }
+        .text-danger { color: #dc3545 !important; }
+        .me-2 { margin-right: .5rem !important; }
+        .visually-hidden { 
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important; 
+        }
+        .spinner-border {
+            display: inline-block;
+            width: 2rem;
+            height: 2rem;
+            vertical-align: text-bottom;
+            border: .25em solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spinner-border .75s linear infinite;
+        }
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+            border-width: .2em;
+        }
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+        .table-responsive {
+            display: block;
+            width: 100%;
+            overflow-x: auto;
+        }
+        .navbar {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: .5rem 1rem;
+        }
+        .navbar-brand {
+            display: inline-block;
+            padding-top: .3125rem;
+            padding-bottom: .3125rem;
+            margin-right: 1rem;
+            font-size: 1.25rem;
+            line-height: inherit;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .navbar-dark .navbar-brand {
+            color: #fff;
+        }
+        .bg-dark {
+            background-color: #343a40 !important;
+        }
+        .loading-spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 4px solid #ccc;
+            border-top-color: #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            position: absolute;
+            left: calc(50% - 12px);
+            z-index: 20; /* Ensure spinner is on top */
+        }
+        .loadingChart {
+			top: -41px;
+			left: unset;
+			right: 145px;
+			width: 20px;
+			height: 20px;
+        }
+        .loadingDataTable {
+			top: -31px;
+			left: 104px;
+			width: 15px;
+			height: 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .chart-container {
+            position: relative;
+            min-height: 300px;
+        }
+        
+        #debugPanel, #csvDebugPanel {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #f00;
+            background-color: #fdd;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .status-list .list-group-item {
+            border: none;
+            padding: 0.5rem 0.75rem;
+        }
+        .status-icon {
+            width: 20px;
+            text-align: center;
+        }
+        #chartSelectionCard { display: none; }
+        #reportContent { display: none; }
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        #explanation {
+            position: relative; /* For spinner positioning */
+            min-height: 100px;
+            max-height: 100%; /* Set a max height (e.g., 60% of viewport height) */
+            overflow-y: auto; /* Allow vertical scrolling */
+        }
+        div#explanationText pre{
+            white-space: break-spaces;
+        }
+        #dataTableContainer {
+            position: relative;
+            min-height: 150px;
+        }
+        #dataTable .dataTables_wrapper thead th {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background-color: #f8f9fa; /* Match body background */
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Gemini AI Report</a>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-3">
+        <div class="card">
+            <div class="card-header">
+                Controls
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="languageSelect" class="form-label">Summary Language:</label>
+                        <select id="languageSelect" class="form-select">
+                            <option value="English" selected>English</option>
+                            <option value="Mandarin">Mandarin (中文)</option>
+                            <option value="Malay">Malay (Bahasa Melayu)</option>
+                            <option value="Japanese">Japanese (日本語)</option>
+                            <option value="Korean">Korean (한국어)</option>
+                            <option value="Spanish">Spanish (Español)</option>
+                            <option value="French">French (Français)</option>
+                            <option value="German">German (Deutsch)</option>
+                            <option value="Hindi">Hindi (हिन्दी)</option>
+                            <option value="Arabic">Arabic (العربية)</option>
+                            <option value="Portuguese">Portuguese (Português)</option>
+                            <option value="Russian">Russian (Русский)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="modelSelect" class="form-label">AI Model:</label>
+                        <select id="modelSelect" class="form-select">
+                            <option value="gemma-3n-e4b-it">Gemma 3n E4B</option>
+                            <option value="gemma-3-27b-it" selected>Gemma 3 27B</option>
+                            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                            <option value="gemini-pro">Gemini Pro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <button id="demoBtn" class="btn btn-primary" style="margin-top: 24px;">Run Demo Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="reportHeader" class="mt-3 h5 text-center" style="white-space: break-spaces;"></div>
+        <div id="messageBox" class="alert alert-info mt-3">Waiting for table data from parent page...</div>
+
+        <div class="card" id="chartSelectionCard">
+            <div class="card-header">Select Chart Types</div>
+            <div class="card-body">
+                <div id="chartCheckboxes" class="row">
+                    <!-- Checkboxes will be inserted here -->
+                </div>
+                <button id="generateReportBtn" class="btn btn-success" style="margin-top: 1rem;">Generate Report</button>
+            </div>
+        </div>
+
+        <div id="reportContent">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div id="chartsContainer" class="row"></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header sticky-header">Status</div>
+                        <div class="card-body">
+                            <ul id="todoList" class="list-group status-list"></ul>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center sticky-header">
+                            Explanation
+                            <button id="regenerateExplanationBtn" class="btn btn-sm btn-outline-secondary" style="display: none;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg> Re-generate</button>
+                        </div>
+                        <div class="card-body position-relative" id="explanation">
+                            <div class="loading-spinner" id="loadingExplanation"></div>
+                            <div id="explanationText">No data yet.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                Table Data
+            </div>
+            <div class="card-body position-relative">
+                <div class="loading-spinner loadingDataTable" id="loadingDataTable"></div>
+                <div id="dataTable" class="table-responsive">No data yet.</div>
+            </div>
+        </div>
+        
+        <div class="card">
+			<div class="card-header" id="aggregatedTableHeader">
+				Aggregated Summary Table
+			</div>
+                <div class="card-body position-relative">
+                    <div id="aggregatedSummaryInfo" class="mb-2 text-muted"></div>
+                    <div id="aggregatedDataTable" class="table-responsive">No aggregated data yet.</div>
+			</div>
+		</div>
+
+        <div class="card">
+            <div class="card-header">
+                Received CSV Data
+            </div>
+            <div class="card-body position-relative">
+                <div id="rawCsvDataTable" class="table-responsive">No data yet.</div>
+            </div>
+        </div>
+
+        <div id="debugPanel"><strong>Debug Log:</strong><br></div>
+        <div id="csvDebugPanel">
+            <strong>Received CSV Data:</strong><br>
+            <table id="csvDebugTable" class="table table-sm table-bordered"></table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script>
+    // ==== Gemini AI integration ====
+    const DEBUG_MODE = true;
+    function logDebug(message) {
+        if (DEBUG_MODE) {
+            console.log(message);
+            const debugPanel = document.getElementById('debugPanel');
+            debugPanel.style.display = 'block';
+            debugPanel.innerHTML += message + '<br>';
+            debugPanel.scrollTop = debugPanel.scrollHeight;
+        }
+    }
+
+    const generationConfig = {
+        temperature: 1,
+        topP: 0.95,
+        topK: 40,
+        maxOutputTokens: 65000,
+        responseMimeType: "text/plain",
+    };
+    var KEY = "20250710";
+    function decrypt(ciphertext) {
+        let decodedMessage = '';
+        for (let i = 0; i < ciphertext.length; i += 3) {
+            let numStr = ciphertext.slice(i, i + 3);
+            let encryptedChar = parseInt(numStr);
+            let keyChar = KEY.charCodeAt((i / 3) % KEY.length);
+            let decryptedChar = encryptedChar ^ keyChar;
+            decodedMessage += String.fromCharCode(decryptedChar);
+        }
+        return decodedMessage;
+    }
+    var apiKeys = [
+        "115121072084099078114097099127070118103026064074004096070122002002087007103088084003008127114120091091120086009097120",
+		"115121072084099078115105103069031113111093126067123117106064105084110122096065092096029121002105087004112002006121096",
+		"115121072084099078114064095002074099099004094118103082003012097006080099125088087114122004005125125097109114009078086",
+		"115121072084099078112087123009010101067005112087007070074121100090101122093126117126090123065005000125106000093100001",
+		"115121072084099078115106107073097127003091070122066093074007070026117113095097102119085065092117113084101066074065070",
+		"115121072084099078117005123106001095003078118005095088001082120097080127121115072096123102091117088103065066081077112",
+		"115121072084099078115090103085089007066125116103095116006088082064107119071113007068088004082086005125094003082003009",
+		"115121072084099078112086102084119109096092067007091073086111074081085090000123064101094104067095100095099112095084112",
+		"115121072084099078112105127104067067088092102117084124124089119080009066124111065088118067006029092085126068091003009",
+		"115121072084099078114099118104070077115120070064071099100067114112004093099029122103003111084072094086120106082098001",
+		"115121072084099078112005081115119100070090086001005111091013064067003082091096118081081089084070074114006102067078116",
+		"115121072084099078117114101091116079064123066068010065067109092120083117000101097087069089104103070071070082095000070"
+    ];
+    let currentKeyIndex = 0;
+    async function sendApiRequest(url, requestBody) {
+        let tries = 0, maxTries = apiKeys.length;
+        while (tries < maxTries) {
+            var apiKey = apiKeys[currentKeyIndex];
+            apiKey = decrypt(apiKey);
+            logDebug(`Attempting API request to ${url} with key index ${currentKeyIndex}`);
+            const fullUrl = url + "?key=" + apiKey;
+            try {
+                const response = await fetch(fullUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(requestBody),
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    logDebug(`API request successful.`);
+                    return data;
+                } else {
+                    logDebug(`API request failed with status: ${response.status}. Trying next key.`);
+                    currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
+                    tries++;
+                }
+            } catch (err) {
+                logDebug(`API request failed with error: ${err.message}. Trying next key.`);
+                currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
+                tries++;
+            }
+        }
+        throw new Error("All API keys failed.");
+    }
+    async function startChatSession(selectedModel) {
+        return {
+            sendMessage: async function(messageData) {
+                let userMessage = typeof messageData === "string"
+                    ? { role: "user", parts: [{ text: messageData }] }
+                    : messageData;
+                const requestBody = { contents: [userMessage], generationConfig };
+                const url = "https://generativelanguage.googleapis.com/v1beta/models/" + selectedModel + ":generateContent";
+                const result = await sendApiRequest(url, requestBody);
+                if (result.candidates && result.candidates.length > 0) {
+                    return result.candidates[0].content.parts;
+                } else {
+                    throw new Error("No response from API");
+                }
+            }
+        };
+    }
+    // ==== End Gemini AI integration ====
+
+    // -- UI helper refs --
+    const loadingExplanation = document.getElementById('loadingExplanation');
+    const explanationEl = document.getElementById('explanationText');
+    const dataTableDiv = document.getElementById('dataTable');
+    const loadingDataTable = document.getElementById('loadingDataTable');
+    const messageBox = document.getElementById('messageBox');
+    const languageSelect = document.getElementById('languageSelect');
+    const chartsContainer = document.getElementById('chartsContainer');
+    const todoListEl = document.getElementById('todoList');
+    const regenerateExplanationBtn = document.getElementById('regenerateExplanationBtn');
+    const chartSelectionCard = document.getElementById('chartSelectionCard');
+    const chartCheckboxesEl = document.getElementById('chartCheckboxes');
+    const generateReportBtn = document.getElementById('generateReportBtn');
+    const reportContentEl = document.getElementById('reportContent');
+
+    const availableChartTypes = ["bar", "line", "pie", "doughnut", "polarArea", "radar", "scatter", "bubble", "area"];
+    let currentCharts = [];
+    window.cleanDataCache = [];
+    let lastChartConfigs = [];
+    let todoStates = [];
+
+    // AI-Powered Functions
+    function groupByAndAggregate(data, groupKey, aggregations) {
+        if (!groupKey || !aggregations) {
+            return data; // Return original data if no aggregation is specified
+        }
+
+        const groupMap = new Map();
+
+        data.forEach(row => {
+            const key = row[groupKey];
+            if (!groupMap.has(key)) {
+                groupMap.set(key, { ...row }); // Initialize with the first row's data
+                // Reset aggregation fields
+                for (const col in aggregations) {
+                    groupMap.get(key)[col] = 0;
+                }
+                groupMap.get(key)._count = 0; // Internal counter
+            }
+
+            const group = groupMap.get(key);
+            for (const col in aggregations) {
+                const value = parseFloat(row[col]) || 0;
+                const op = aggregations[col];
+                if (op === 'sum') {
+                    group[col] += value;
+                } else if (op === 'count') {
+                    group[col]++;
+                }
+            }
+            group._count++;
+        });
+        
+        // Finalize averages and format output
+        const aggregatedData = Array.from(groupMap.values()).map(group => {
+            for (const col in aggregations) {
+                if (aggregations[col] === 'average') {
+                    group[col] = group[col] / group._count;
+                }
+            }
+            delete group._count; // Clean up internal counter
+            return group;
+        });
+
+        logDebug(`Aggregated data. Grouped by: ${groupKey}, Aggregations: ${JSON.stringify(aggregations)}`);
+        return aggregatedData;
+    }
+
+    async function aiAgentSuggestChartTypes(cleanData, reportTitle, maxRetry = 3) {
+        logDebug("AI is suggesting chart types...");
+        const headers = Object.keys(cleanData[0]);
+        const dataSample = cleanData.slice(0, 5).map(row => JSON.stringify(row));
+        const prompt = `
+YouYou are a data analyst reviewing data for a report titled \"${reportTitle}\".
+Based on the following data headers and a sample, what are the most insightful stories you could tell with charts?
+For each story, suggest an appropriate chart type from this list: [${availableChartTypes.join(', ')}].
+
+Headers: ${headers.join(', ')}
+Sample Data:
+${dataSample.join('\n')}
+
+Return a JSON array of chart type strings. The order should reflect the most impactful charts first.
+For example: ["bar", "pie", "line"]
+Respond with only a JSON array of chart type strings.`;
+
+        for (let attempt = 1; attempt <= maxRetry; attempt++) {
+            try {
+                const chat = await startChatSession(document.getElementById('modelSelect').value);
+                const result = await chat.sendMessage(prompt);
+                const jsonResponse = extractFirstJSONObject(result[0].text);
+                const suggested = JSON.parse(jsonResponse);
+                logDebug(`AI suggested charts: ${suggested.join(', ')}`);
+                return suggested.filter(type => availableChartTypes.includes(type));
+            } catch (err) {
+                logDebug(`Attempt ${attempt} to suggest charts failed: ${err.message}`);
+                if (attempt === maxRetry) throw new Error("Failed to suggest chart types after multiple attempts.");
+            }
+        }
+    }
+
+    function parseAndCleanCsv(csvText) {
+    logDebug("Starting local CSV parsing and cleaning...");
+    // Use Papaparse for robust CSV parsing
+    const result = Papa.parse(csvText, {
+        skipEmptyLines: true,
+        dynamicTyping: false, // Keep everything as strings for now
+        header: false
+    });
+    const rawData = result.data;
+
+    // 1. Find the header row. We assume it's the first row that contains both 'Date' and 'Party Name'.
+    let headerRowIndex = -1;
+    let headers = [];
+    for (let i = 0; i < rawData.length; i++) {
+        const rowString = rawData[i].join(',').toLowerCase();
+        if (rowString.includes('date') && rowString.includes('party name')) {
+            headerRowIndex = i;
+            // Clean up headers: trim whitespace and remove empty columns from the end
+            headers = rawData[i].map(h => h.trim()).filter(h => h);
+            // Rename placeholder row header '_1' to 'Row' for data consistency
+            headers = headers.map(h => h === '_1' ? 'Row' : h);
+            // Rename row header placeholder column '_1' to 'Row'
+            headers = headers.map(h => h === '_1' ? 'Row' : h);
+            // Rename row header column instead of deleting it later
+            headers = headers.map(h => {
+                if (h === '_1') return 'Row';
+                return h;
+            });
+            break;
+        }
+    }
+
+    if (headerRowIndex === -1) {
+        throw new Error("Could not automatically find the header row in the CSV. Looking for a row with 'Date' and 'Party Name'.");
+    }
+    logDebug(`Found header row at index ${headerRowIndex}: ${headers.join(', ')}`);
+
+    // 2. Extract and filter data rows
+    const summaryKeywords = ['total', 'debit note', 'subtotal', 'grand total'];
+    const dateColumnIndex = headers.findIndex(h => h.toLowerCase().includes('date'));
+
+    const dataRows = rawData
+        .slice(headerRowIndex + 1)
+        .filter(row => {
+            const rowString = row.join(',').toLowerCase();
+            const hasSummaryKeyword = summaryKeywords.some(keyword => rowString.includes(keyword));
+            
+            // A row is considered a valid data row if it has enough columns, 
+            // does NOT contain a summary keyword, and has a value in the date column.
+            const dateRegex = /^\d{2}-\d{2}-\d{4}$/;
+            const hasValidDate = dateColumnIndex !== -1 && row[dateColumnIndex] && dateRegex.test(row[dateColumnIndex].trim());
+
+             return row.length >= headers.length - 2 && !hasSummaryKeyword && hasValidDate;
+        });
+
+    // 3. Clean and convert to a JSON array of objects
+    let cleanData = dataRows.map(row => {
+        const obj = {};
+        headers.forEach((header, i) => {
+            const value = row[i] || '';
+            // Convert columns that look like numbers (allowing for commas and decimals)
+            const dateRegex = /^\d{2}-\d{2}-\d{4}$/;
+            if (!dateRegex.test(value.trim()) && /^[\d,\.-]+$/.test(value.trim()) && /[0-9]/.test(value)) {
+                 obj[header] = parseFloat(value.replace(/,/g, '')) || 0;
+            } else {
+                 obj[header] = value.trim();
+            }
+        });
+        return obj;
+    });
+
+    // 4. Prune empty or junk columns
+    if (cleanData.length > 0) {
+        const allHeaders = Object.keys(cleanData[0]);
+        const columnsToPrune = allHeaders.filter(header => {
+            // Prune columns that start with an underscore (e.g., '_2'), but keep the 'Row' column.
+            if (/^_\d+$/.test(header) && header !== 'Row') {
+                return true;
+            }
+            // Prune columns that are entirely empty.
+            return cleanData.every(row => row[header] === null || String(row[header]).trim() === '');
+        });
+
+        if (columnsToPrune.length > 0) {
+            logDebug(`Pruning empty/junk columns: ${columnsToPrune.join(', ')}`);
+            cleanData = cleanData.map(row => {
+                const newRow = { ...row };
+                columnsToPrune.forEach(col => delete newRow[col]);
+                return newRow;
+            });
+        }
+    }
+
+    logDebug(`Successfully parsed and cleaned ${cleanData.length} rows of data.`);
+    if (cleanData.length === 0) {
+        logDebug("Warning: Parsing resulted in zero data rows. Check CSV format and header detection logic.");
+    }
+    return cleanData;
+}
+
+    async function aiAgentDecideAggregation(cleanData, chartType, maxRetry = 3) {
+        const headers = Object.keys(cleanData[0]);
+        const numericColumns = headers.filter(h => typeof cleanData[0][h] === 'number');
+        const categoricalColumns = headers.filter(h => typeof cleanData[0][h] === 'string' && new Set(cleanData.map(r => r[h])).size > 1);
+
+        const prompt = `
+        You are a data analyst. Your goal is to decide how to aggregate data to create an insightful '${chartType}' chart.
+
+        Data Headers: ${headers.join(', ')}
+        Numeric Columns: ${numericColumns.join(', ')}
+        Categorical Columns: ${categoricalColumns.join(', ')}
+
+        Based on the chart type and available columns, decide:
+        1.  Which single categorical column is best for the x-axis (the 'groupKey')?
+        2.  Which numeric columns should be aggregated and how (sum, count)?
+
+        Respond with a JSON object with two properties: 'groupKey' and 'aggregations'.
+        - 'groupKey': A string with the name of the column to group by.
+        - 'aggregations': An object where keys are numeric column names and values are the aggregation type ('sum' or 'count').
+
+        Example Response:
+        { "groupKey": "Category", "aggregations": { "Sales": "sum", "UnitsSold": "count" } }
+
+        If no aggregation is necessary for this chart type (e.g., a scatter plot), respond with:
+        { "groupKey": null, "aggregations": null }
+
+        Return ONLY the JSON object.
+    `;
+
+        for (let attempt = 1; attempt <= maxRetry; attempt++) {
+            try {
+                const chat = await startChatSession(document.getElementById('modelSelect').value);
+                const result = await chat.sendMessage(prompt);
+                const jsonResponse = extractFirstJSONObject(result[0].text);
+                logDebug(`AI decided on aggregation: ${jsonResponse}`);
+                return JSON.parse(jsonResponse);
+            } catch (err) {
+                logDebug(`Attempt ${attempt} to decide aggregation failed: ${err.message}`);
+                if (attempt === maxRetry) throw new Error(`Failed to get aggregation strategy from AI.`);
+            }
+        }
+    }
+
+
+
+    async function aiAgentGenerateChartConfig(cleanData, chartType, reportTitle, maxRetry = 3) {
+        logDebug(`AI is generating chart config for: ${chartType}`);
+        const headers = Object.keys(cleanData[0]);
+        const dataSample = cleanData.map(row => JSON.stringify(row));
+        const prompt = `
+You are an expert data analyst. Your goal is to create a compelling and insightful Chart.js config for the report titled "${reportTitle}".
+The chart type MUST be exactly: "${chartType}".
+Do NOT output any other chart type.
+
+**Chart Type:** '${chartType}'
+
+**Data Headers:** ${headers.join(', ')}
+**Data (all rows):**
+${dataSample.join('\n')}
+**Full dataset contains ${cleanData.length} rows.**
+
+**Your Task:**
+1.  **Define a clear purpose/goal for this chart.** What key insight or story should this chart communicate to a manager? Think about what would be most interesting or important to see.
+2.  **Select the best columns for labels and datasets** to achieve this goal.
+3.  **Generate a complete, valid JSON configuration for Chart.js.** This configuration must be self-contained and ready for 
+new Chart(ctx, config).
+4.  **Create a descriptive title** for the chart that clearly states its main point (e.g., "Sales Growth by Quarter", "Market Share Distribution"). This goes in 
+options.plugins.title.text.
+5.  **Use contrasting and visually appealing colors.**
+6.  If the chart type is 'area', ensure you set 
+fill: true
+ on the dataset(s).
+7.  **Respond with ONLY the JSON configuration object, enclosed in 
+\`\`\`json ... \`\`\`
+**
+
+**Example Thought Process (for a different dataset):**
+*   **Goal:** To show which product category generates the most revenue.
+*   **Chart Choice:** A 'bar' chart is good for comparing categories.
+*   **Labels:** The 'Category' column.
+*   **Data:** The 'Revenue' column.
+*   **Title:** "Total Revenue by Product Category"
+
+Now, apply this thinking to the provided data.
+`;
+
+        for (let attempt = 1; attempt <= maxRetry; attempt++) {
+            try {
+                const chat = await startChatSession(document.getElementById('modelSelect').value);
+                const result = await chat.sendMessage(prompt);
+                const jsonConfig = extractFirstJSONObject(result[0].text);
+                logDebug(`AI generated ${chartType}`);
+                logDebug(`AI generated config for ${chartType}: ${jsonConfig.substring(0, 9999)}...`);
+                return JSON.parse(jsonConfig);
+            } catch (err) {
+                logDebug(`Attempt ${attempt} to generate chart config failed: ${err.message}`);
+                if (attempt === maxRetry) throw new Error(`Failed to generate config for ${chartType} chart.`);
+            }
+        }
+    }
+
+    async function aiAgentCreateMasterSummary(cleanData, maxRetry = 3) {
+        logDebug("AI is creating master summary aggregation...");
+        const headers = Object.keys(cleanData[0]);
+        const numericColumns = headers.filter(h => typeof cleanData[0][h] === 'number');
+        const categoricalColumns = headers.filter(h => typeof cleanData[0][h] === 'string' && new Set(cleanData.map(r => r[h])).size > 1);
+
+        const prompt = `
+        You are a senior data analyst creating a high-level summary table for a business report.
+        Your goal is to decide the most logical way to aggregate the provided data to give a meaningful overview.
+
+        Data Headers: ${headers.join(', ')}
+        Numeric Columns: ${numericColumns.join(', ')}
+        Categorical Columns: ${categoricalColumns.join(', ')}
+
+        Based on the column names, decide:
+        1.  Which SINGLE categorical column is the most important for grouping the data to create a summary? (This will be the 'groupKey').
+        2.  Which numeric columns are essential to sum up for this summary?
+
+        Respond with a JSON object with two properties: 'groupKey' and 'aggregations'.
+        - 'groupKey': A string with the name of the column to group by.
+        - 'aggregations': An object where keys are the numeric column names to be summed and the value is always 'sum'.
+
+        Example Response for a sales dataset:
+        { "groupKey": "Party Name", "aggregations": { "Debit": "sum", "Credit": "sum" } }
+
+        Return ONLY the JSON object.
+    `;
+
+        for (let attempt = 1; attempt <= maxRetry; attempt++) {
+            try {
+                const chat = await startChatSession(document.getElementById('modelSelect').value);
+                const result = await chat.sendMessage(prompt);
+                const jsonResponse = extractFirstJSONObject(result[0].text);
+                logDebug(`AI master summary aggregation: ${jsonResponse}`);
+                return JSON.parse(jsonResponse);
+            } catch (err) {
+                logDebug(`Attempt ${attempt} to create master summary failed: ${err.message}`);
+                if (attempt === maxRetry) throw new Error(`Failed to get master summary strategy from AI.`);
+            }
+        }
+    }
+async function aiAgentGenerateExplanation(chartConfigs, cleanData, language = 'English', maxRetry = 3) {
+    logDebug(`AI is generating CoT explanation with table data in ${language}...`);
+    loadingExplanation.style.display = 'block';
+    explanationEl.innerHTML = '';
+
+    // Step 1: Build chart summary
+    const chartSummaries = chartConfigs.map((config, i) => {
+        return `Chart ${i + 1} (${config.type}): Title - '${config.options?.plugins?.title?.text || 'Untitled'}', Datasets - ${config.data.datasets.map(ds => ds.label).join(', ')}.`;
+    }).join('\n');
+
+    // Step 2: Attach table data (sample if too large)
+    let tableDataSection = '';
+    if (!cleanData || cleanData.length === 0) {
+        tableDataSection = "Table Data: (No data rows available)";
+    } else if (cleanData.length > 30) {
+        tableDataSection = `Sample Table Data (first 10 rows):\n${JSON.stringify(cleanData.slice(0, 10), null, 2)}\n... (total rows: ${cleanData.length}) ...\nSample Table Data (last 10 rows):\n${JSON.stringify(cleanData.slice(-10), null, 2)}`;
+    } else {
+        tableDataSection = `Table Data:\n${JSON.stringify(cleanData, null, 2)}`;
+    }
+
+    // Step 3: Compose prompt with Chain-of-Thought steps
+    const prompt = `
+Respond ONLY in ${language}.
+You are a senior data analyst. Using Chain-of-Thought reasoning, interpret the following charts and table data for a business audience.
+**Step-by-step:**
+1. For each chart, briefly describe what it shows, then highlight notable patterns, trends, or anomalies.
+2. Compare across charts to find any relationships, contrasts, or outliers.
+3. Use the actual data to support your findings—refer to numbers, ranges, outliers, and totals where relevant.
+4. Synthesize your observations into actionable business insights.
+
+**Charts:**
+${chartSummaries}
+
+**${tableDataSection}**
+
+**Output in Markdown. Avoid describing chart types—focus on data meaning and actionable insights.**
+`.trim();
+
+    let lastError = null;
+    try {
+        for (let attempt = 1; attempt <= maxRetry; attempt++) {
+            try {
+                const chat = await startChatSession(document.getElementById('modelSelect').value);
+                const result = await chat.sendMessage(prompt);
+                const explanation = result[0].text;
+                logDebug("AI successfully generated CoT explanation with data.");
+                return explanation;
+            } catch (err) {
+                lastError = err;
+                logDebug(`Attempt ${attempt} to generate explanation failed: ${err.message}`);
+                if (attempt === maxRetry) {
+                    throw new Error("Failed to generate explanation.");
+                }
+            }
+        }
+    } finally {
+        loadingExplanation.style.display = 'none';
+    }
+}
+
+
+    function renderCsvForDebug(csvText) {
+        const csvDebugPanel = document.getElementById('csvDebugPanel');
+        const csvDebugTable = document.getElementById('csvDebugTable');
+        csvDebugPanel.style.display = 'block';
+
+        // Use PapaParse without header detection to handle malformed CSVs better.
+        // This treats every line as a record.
+        const parsed = Papa.parse(csvText, {
+            header: false,
+            skipEmptyLines: true
+        });
+
+        if (!parsed.data || parsed.data.length === 0) {
+            csvDebugTable.innerHTML = '<tr><td>No CSV data to display.</td></tr>';
+            return;
+        }
+
+        // Find the maximum number of columns in any row to build the table correctly
+        const maxCols = parsed.data.reduce((max, row) => Math.max(max, row.length), 0);
+
+        let html = '<thead><tr>';
+        for (let i = 0; i < maxCols; i++) {
+            html += `<th>Column ${i + 1}</th>`;
+        }
+        html += '</tr></thead><tbody>';
+
+        parsed.data.forEach(row => {
+            html += '<tr>';
+            for (let i = 0; i < maxCols; i++) {
+                html += `<td>${row[i] || ''}</td>`;
+            }
+            html += '</tr>';
+        });
+
+        html += '</tbody>';
+        csvDebugTable.innerHTML = html;
+    }
+
+    function populateChartCheckboxes() {
+        let html = '';
+        availableChartTypes.forEach(type => {
+            html += `
+                <div class="col-md-3 col-sm-6" style="flex: 0 0 25%; max-width: 25%;">
+                    <div class="form-check">
+                        <input class="form-check-input chart-type-checkbox" type="checkbox" value="${type}" id="check-${type}">
+                        <label class="form-check-label" for="check-${type}">${type.charAt(0).toUpperCase() + type.slice(1)}</label>
+                    </div>
+                </div>`;
+        });
+        chartCheckboxesEl.innerHTML = html;
+    }
+
+    function autoSumTableFooter(tableSelector) {
+    var $table = $(tableSelector);
+    var $rows = $table.find('tbody tr');
+    var colCount = $table.find('thead th').length;
+    var sums = [];
+
+    // Compute sums for each column
+    for (var col = 0; col < colCount; col++) {
+        var colVals = [];
+        var containsTextOrDate = false;
+        $rows.each(function() {
+            var text = $(this).find('td').eq(col).text().trim();
+            // Check for letters or common date separators
+            if (/[a-zA-Z]/.test(text) ||
+    /^\\d{1,4}[-\/]\d{1,2}[-\/]\d{1,4}$/.test(text) // date like 2023-12-01 or 12/01/2023
+) {
+    containsTextOrDate = true;
+    return false; // Break
+}
+            var cellVal = text.replace(/[^0-9.\-]/g, '');
+            colVals.push(cellVal);
+        });
+
+        if (containsTextOrDate) {
+            sums[col] = '';
+        } else {
+            // Check if all non-empty values are numeric
+            var isNumericCol = colVals.filter(x => x !== '').every(x => !isNaN(parseFloat(x)));
+            if (isNumericCol) {
+                if (colVals.some(x => x !== '')) {
+                    var sum = colVals.reduce((acc, val) => acc + (parseFloat(val) || 0), 0);
+                    sums[col] = sum.toLocaleString();
+                } else {
+                    sums[col] = ''; // All were empty strings
+                }
+            } else {
+                sums[col] = '';
+            }
+        }
+    }
+
+    // Build footer row
+    var $tfoot = $table.find('tfoot tr');
+    if ($tfoot.length === 0) {
+        $tfoot = $('<tr></tr>');
+        for (var i = 0; i < colCount; i++) $tfoot.append('<th></th>');
+        $table.append('<tfoot></tfoot>').find('tfoot').append($tfoot);
+    }
+    $tfoot = $table.find('tfoot tr').first();
+    $tfoot.empty();
+    for (var col = 0; col < colCount; col++) {
+        $tfoot.append('<th>' + (sums[col] || '') + '</th>');
+    }
+}
+
+
+    function renderRawCsvDataTable(csvText) {
+        const container = document.getElementById('rawCsvDataTable');
+
+        // Use PapaParse without header detection to handle malformed CSVs better.
+        const parsed = Papa.parse(csvText, {
+            header: false,
+            skipEmptyLines: 'greedy' // Skips empty lines and lines with only whitespace
+        });
+
+        if (!parsed.data || parsed.data.length === 0) {
+            container.innerHTML = '<tr><td>No raw CSV data to display.</td></tr>';
+            return;
+        }
+
+        // Find the header row by looking for specific keywords.
+        let headerRowIndex = -1;
+        const headerKeywords = ['date', 'party name', 'reference number', 'project code'];
+        for (let i = 0; i < parsed.data.length; i++) {
+            const rowString = parsed.data[i].join(' ').toLowerCase();
+            if (headerKeywords.every(keyword => rowString.includes(keyword))) {
+                headerRowIndex = i;
+                break;
+            }
+        }
+
+        if (headerRowIndex === -1) {
+            container.innerHTML = '<p>Could not find a valid header in the raw CSV data.</p>';
+            return;
+        }
+
+        const headers = parsed.data[headerRowIndex].map(h => h.trim()).filter(h => h);
+        const tableData = parsed.data.slice(headerRowIndex + 1)
+            .filter(row => {
+                const rowString = row.join('').toLowerCase();
+                // Filter out rows that are likely totals or footers
+                return row.length >= headers.length - 2 && !rowString.includes('total') && !rowString.includes('debit note');
+            });
+
+        let html = `<table id="rawCsvDataTableTable" class="display" style="width:100%"><thead><tr>`;
+        headers.forEach(col => html += `<th>${col}</th>`);
+        html += `</tr></thead><tbody>`;
+
+        tableData.forEach(row => {
+            html += '<tr>';
+            // Ensure we only create as many cells as there are headers
+            for (let i = 0; i < headers.length; i++) {
+                 html += `<td>${row[i] || ''}</td>`;
+            }
+            html += '</tr>';
+        });
+
+        html += `</tbody><tfoot><tr>`;
+        headers.forEach(() => html += `<th></th>`);
+        html += `</tr></tfoot></table>`;
+        container.innerHTML = html;
+
+        // Initialize DataTables
+        if ($.fn.DataTable.isDataTable('#rawCsvDataTableTable')) {
+            $('#rawCsvDataTableTable').DataTable().destroy();
+        }
+        $('#rawCsvDataTableTable').DataTable({
+            responsive: true,
+            paging: true,
+            searching: true,
+            drawCallback: function() {
+                autoSumTableFooter('#rawCsvDataTableTable');
+            }
+        });
+    }
+
+    function renderDataTable(data) {
+        window.cleanDataCache = data;
+        if (!data || data.length === 0) {
+            dataTableDiv.innerHTML = "<p>No data to display.</p>";
+            return;
+        }
+        const columns = Object.keys(data[0]);
+        let html = `<table id="dataTableTable" class="display" style="width:100%"><thead><tr>`;
+        columns.forEach(col => html += `<th>${col}</th>`);
+        html += `</tr></thead><tbody>`;
+        data.forEach(row => {
+            html += '<tr>';
+            columns.forEach(col => {
+                html += `<td>${row[col] ?? ''}</td>`;
+            });
+            html += '</tr>';
+        });
+        html += `</tbody><tfoot><tr>`;
+        columns.forEach(col => html += `<th></th>`);
+        html += `</tr></tfoot></table>`;
+        dataTableDiv.innerHTML = html;
+
+        if ($.fn.DataTable.isDataTable('#dataTableTable')) {
+            $('#dataTableTable').DataTable().destroy();
+        }
+        $('#dataTableTable').DataTable({
+            responsive: true,
+            drawCallback: function() {
+				autoSumTableFooter('#dataTableTable');
+			}
+        });
+    }
+    
+function renderAggregatedTable(data, groupKey) {
+    const headerEl = document.getElementById('aggregatedTableHeader');
+    if (headerEl) {
+        headerEl.textContent = `Aggregated Summary Table (Grouped by: ${groupKey || 'N/A'})`;
+    }
+
+    const container = document.getElementById('aggregatedDataTable');
+    if (!data || data.length === 0) {
+        container.innerHTML = "<p>No aggregated data to display.</p>";
+        return;
+    }
+    const columns = Object.keys(data[0]);
+    let html = `<table id="aggregatedDataTableTable" class="display" style="width:100%"><thead><tr>`;
+    columns.forEach(col => html += `<th>${col}</th>`);
+    html += `</tr></thead><tbody>`;
+    data.forEach(row => {
+        html += '<tr>';
+        columns.forEach(col => {
+            html += `<td>${row[col] ?? ''}</td>`;
+        });
+        html += '</tr>';
+    });
+    html += `</tbody><tfoot><tr>`;
+    columns.forEach(() => { html += `<th></th>`; });
+    html += `</tr></tfoot></table>`;
+    container.innerHTML = html;
+
+    // Initialize DataTables for aggregated table
+    if ($.fn.DataTable.isDataTable('#aggregatedDataTableTable')) {
+        $('#aggregatedDataTableTable').DataTable().destroy();
+    }
+    $('#aggregatedDataTableTable').DataTable({
+        responsive: true,
+        paging: true,
+        searching: true,
+        drawCallback: function() {
+            autoSumTableFooter('#aggregatedDataTableTable');
+        }
+    });
+
+    // Run autosum manually in case drawCallback not triggered immediately
+    autoSumTableFooter('#aggregatedDataTableTable');
+}
+
+
+/**
+ * Render a Chart.js chart given config, chartType override, and index.
+ * Supports converting 'area' type to 'line' + fill:true datasets.
+ * Shows loading spinner and regenerate button.
+ */
+function renderChart(config, chartType, index) {
+    if (!config) return;
+
+    // Set the chart type from the function argument, which is the user's selection.
+    if (chartType) {
+        config.type = chartType;
+    }
+
+    // --- Fix for "area" type: Convert to 'line' with fill:true for Chart.js compatibility ---
+    if (config.type && config.type.toLowerCase() === 'area') {
+        console.log("Auto-converting 'area' chart to 'line' for Chart.js");
+        config.type = 'line'; // Change type to 'line'
+        if (Array.isArray(config.data.datasets)) {
+            // Ensure all datasets have fill:true
+            config.data.datasets.forEach(ds => { ds.fill = true; });
+        }
+    }
+    
+    // DEBUG: print out the config you are about to use
+    console.log("Chart config about to render:", config);
+
+    const chartWrapperId = `chartWrapper-${index}`;
+    let chartWrapper = document.getElementById(chartWrapperId);
+    if (!chartWrapper) {
+        chartWrapper = document.createElement('div');
+        chartWrapper.id = chartWrapperId;
+        chartWrapper.className = 'col-md-12';
+        chartWrapper.innerHTML = `
+            <div class="card mt-3">
+                <div class="card-header sticky-header d-flex justify-content-between align-items-center">
+                    Chart: ${chartType}
+                    <button class="btn btn-sm btn-outline-secondary regenerate-chart-btn" data-index="${index}" data-chart-type="${chartType}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg> Re-generate
+                    </button>
+                </div>
+                <div class="card-body chart-container">
+                    <canvas id="chartCanvas-${index}"></canvas>
+                    <div class="loading-spinner loadingChart" id="loadingChart-${index}"></div>
+                </div>
+            </div>`;
+        chartsContainer.appendChild(chartWrapper);
+
+        chartWrapper.querySelector('.regenerate-chart-btn').addEventListener('click', async function() {
+            const chartIndex = parseInt(this.getAttribute('data-index'));
+            const type = this.getAttribute('data-chart-type');
+            // Assume regenerateChart is defined elsewhere
+            await regenerateChart(chartIndex, type);
+        });
+    }
+
+    const ctx = document.getElementById(`chartCanvas-${index}`).getContext('2d');
+    if (currentCharts[index]) {
+        currentCharts[index].destroy();
+    }
+
+    // Sanitize config: Remove tooltip callback functions if any (may cause errors)
+    if (config.options?.plugins?.tooltip?.callbacks) {
+        logDebug(`Sanitizing chart config: Removing tooltip callbacks.`);
+        delete config.options.plugins.tooltip.callbacks;
+    }
+
+    try {
+        currentCharts[index] = new Chart(ctx, config);
+        lastChartConfigs[index] = config;
+    } catch (e) {
+        logDebug(`Error creating chart: ${e.message}`);
+        const chartContainer = document.getElementById(`chartCanvas-${index}`).parentElement;
+        chartContainer.innerHTML = `<div class="alert alert-danger">Failed to render chart. The AI-generated configuration was invalid.</div>`;
+        lastChartConfigs[index] = null;
+    }
+}
+
+
+    function renderExplanation(markdownText) {
+        explanationEl.innerHTML = marked.parse(markdownText);
+        regenerateExplanationBtn.style.display = 'block';
+    }
+
+    function extractFirstJSONObject(text) {
+        text = text.trim();
+        // Handle cases where the JSON is wrapped in markdown
+        if (text.startsWith("```json")) {
+            text = text.slice(7).trim();
+        }
+        if (text.endsWith("```")) {
+            text = text.slice(0, -3).trim();
+        }
+
+        let firstBracket = text.indexOf('{');
+        let firstSquare = text.indexOf('[');
+        let start = -1;
+
+        if (firstBracket === -1 && firstSquare === -1) throw new Error("No JSON object or array found in the text.");
+
+        if (firstBracket === -1) start = firstSquare;
+        else if (firstSquare === -1) start = firstBracket;
+        else start = Math.min(firstBracket, firstSquare);
+
+        let end = -1;
+        let openChar = text[start];
+        let closeChar = openChar === '{' ? '}' : ']';
+        let count = 0;
+        let inString = false;
+
+        for (let i = start; i < text.length; i++) {
+            const char = text[i];
+
+            if (char === '"' && text[i-1] !== '\\') {
+                inString = !inString;
+            }
+
+            if (!inString) {
+                if (char === openChar) {
+                    count++;
+                }
+                if (char === closeChar) {
+                    count--;
+                }
+            }
+
+            if (count === 0) {
+                end = i;
+                break;
+            }
+        }
+
+        if (end === -1) throw new Error("Could not find the end of the JSON object or array.");
+
+        return text.substring(start, end + 1);
+    }
+
+    function updateTodoList(items) {
+        todoStates = items;
+        let html = '';
+        todoStates.forEach(item => {
+            let icon = '';
+            switch(item.status) {
+                case 'pending': icon = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 1.5H4v3L7.5 8 4 11.5v3h8v-3L8.5 8 12 4.5v-3zM5 2.5h6v1.167l-3.5 3.5-3.5-3.5V2.5zm6 9.833H5v1.167h6v-1.167z"/></svg>'; break;
+                case 'in-progress': icon = '<div class="spinner-border spinner-border-sm" style="color: #007bff;" role="status"><span class="visually-hidden">Loading...</span></div>'; break;
+                case 'done': icon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/></svg>'; break;
+                case 'error': icon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle-fill" viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8 7.293 5.354 4.646z"/></svg>'; break;
+            }
+            html += `<li class="list-group-item" style="display: flex; align-items: center;"><div class="status-icon me-2">${icon}</div>${item.text}</li>`;
+        });
+        todoListEl.innerHTML = html;
+    }
+    
+    function updateTodoItem(index, status, text) {
+        if (todoStates[index]) {
+            todoStates[index].status = status;
+            if (text) todoStates[index].text = text;
+            updateTodoList(todoStates);
+        }
+    }
+
+    async function regenerateChart(index, chartType) {
+        if (!window.cleanDataCache || window.cleanDataCache.length === 0) return;
+
+        const chartContainer = document.querySelector(`#chartWrapper-${index} .chart-container`);
+        if (!chartContainer) {
+            logDebug(`regenerateChart: Could not find chart container for index ${index}`);
+            return;
+        }
+
+        // If canvas is missing, it was likely replaced by an error message. Rebuild it.
+        if (!chartContainer.querySelector('canvas')) {
+            logDebug(`regenerateChart: Canvas for chart ${index} not found. Rebuilding container.`);
+            chartContainer.innerHTML = `
+                <canvas id="chartCanvas-${index}"></canvas>
+                <div class="loading-spinner loadingChart" id="loadingChart-${index}"></div>
+            `;
+        }
+        
+        const loadingSpinner = document.getElementById(`loadingChart-${index}`);
+        const reportTitle = document.getElementById('reportHeader').textContent || "AI Data Report";
+        
+        try {
+            if (loadingSpinner) loadingSpinner.style.display = 'block';
+            const newConfig = await aiAgentGenerateChartConfig(window.cleanDataCache, chartType, reportTitle);
+            renderChart(newConfig, chartType, index);
+        } catch (err) {
+            logDebug(`Failed to re-generate chart ${index}: ${err.message}`);
+            alert(`Error re-generating chart: ${err.message}`);
+        } finally {
+            // The spinner might have been removed again by a renderChart error, so we need to check for its existence.
+            const currentSpinner = document.getElementById(`loadingChart-${index}`);
+            if (currentSpinner) {
+                currentSpinner.style.display = 'none';
+            }
+        }
+    }
+
+async function runReportGeneration() {
+    const selectedTypes = Array.from(document.querySelectorAll('.chart-type-checkbox:checked')).map(cb => cb.value);
+    if (selectedTypes.length === 0) {
+        alert("Please select at least one chart type.");
+        return;
+    }
+
+    reportContentEl.style.display = 'block';
+    chartsContainer.innerHTML = '';
+    currentCharts = [];
+    lastChartConfigs = [];
+    regenerateExplanationBtn.style.display = 'none';
+
+    const initialTodos = [
+        ...selectedTypes.map((type, i) => ({ text: `Generating Chart ${i + 1} (${type})`, status: 'pending' })),
+        { text: "Generating final summary", status: 'pending' }
+    ];
+    updateTodoList(initialTodos);
+    const reportTitle = document.getElementById('reportHeader').textContent || "AI Data Report";
+    const MAX_RETRIES = 3;
+
+    try {
+        for (let i = 0; i < selectedTypes.length; i++) {
+            const chartType = selectedTypes[i];
+            let success = false;
+
+            for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+                updateTodoItem(i, 'in-progress', `Generating Chart ${i + 1} (${chartType}) - Attempt ${attempt}/${MAX_RETRIES}`);
+
+                try {
+                    const aggregation = await aiAgentDecideAggregation(window.cleanDataCache, chartType);
+                    const dataForChart = groupByAndAggregate(window.cleanDataCache, aggregation.groupKey, aggregation.aggregations);
+                    const chartConfig = await aiAgentGenerateChartConfig(dataForChart, chartType, reportTitle);
+
+                    renderChart(chartConfig, chartType, i);
+                    
+                    lastChartConfigs[i] = chartConfig;
+
+                    updateTodoItem(i, 'done', `Generated Chart ${i + 1} (${chartType})`);
+                    success = true;
+                    break;
+                } catch (err) {
+                    logDebug(`Attempt ${attempt} for chart ${chartType} failed: ${err.message}`);
+                    if (attempt === MAX_RETRIES) {
+                        updateTodoItem(i, 'error', `Failed to generate chart (${chartType}) after ${MAX_RETRIES} attempts.`);
+                    }
+                }
+            }
+        }
+
+        // Generate explanation as before
+        const validConfigs = lastChartConfigs.filter(c => c);
+        if (validConfigs.length > 0) {
+            updateTodoItem(selectedTypes.length, 'in-progress');
+            try {
+                const explanation = await aiAgentGenerateExplanation(validConfigs, window.cleanDataCache, languageSelect.value);
+
+                renderExplanation(explanation);
+                updateTodoItem(selectedTypes.length, 'done');
+            } catch (explanationErr) {
+                logDebug(`Explanation generation failed: ${explanationErr.message}`);
+                updateTodoItem(selectedTypes.length, 'error', 'Failed to generate summary.');
+                explanationEl.innerHTML = '<div class="alert alert-danger">Failed to generate summary.</div>';
+            }
+        } else {
+            updateTodoItem(selectedTypes.length, 'error', 'No charts were generated.');
+            explanationEl.innerHTML = 'Could not generate any charts. Please check the debug logs or try different chart types.';
+        }
+
+        messageBox.textContent = "Gemini AI Report generation finished.";
+
+    } catch (err) {
+        messageBox.textContent = "An unexpected error occurred during the AI pipeline.";
+        logDebug(`AI pipeline failed: ${err.message}`);
+        const currentTask = todoStates.findIndex(t => t.status === 'in-progress');
+        if (currentTask !== -1) {
+            updateTodoItem(currentTask, 'error');
+        }
+    }
+}
+
+
+    async function initialLoad(csvData, reportTitle) {
+        logDebug("Starting initial data load.");
+        document.getElementById('reportHeader').textContent = reportTitle;
+        renderCsvForDebug(csvData);
+        renderRawCsvDataTable(csvData); // Call the new function here
+        reportContentEl.style.display = 'none';
+        chartSelectionCard.style.display = 'none';
+        messageBox.textContent = "AI is processing the provided data...";
+        loadingDataTable.style.display = 'block';
+        updateTodoList([
+            { text: 'Preparing data', status: 'pending' },
+            { text: 'Generating Aggregated Summary', status: 'pending' },
+            { text: 'AI is suggesting chart types', status: 'pending' }
+        ]);
+
+        try {
+			const cleanData = parseAndCleanCsv(csvData);
+            updateTodoItem(0, 'done');
+            renderDataTable(cleanData);
+            
+            updateTodoItem(1, 'in-progress');
+            const summaryAggregation = await aiAgentCreateMasterSummary(cleanData);
+            const summaryData = groupByAndAggregate(cleanData, summaryAggregation.groupKey, summaryAggregation.aggregations);
+            renderAggregatedTable(summaryData, summaryAggregation.groupKey);
+            updateTodoItem(1, 'done');
+
+            updateTodoItem(2, 'in-progress');
+            const suggestedCharts = await aiAgentSuggestChartTypes(cleanData, reportTitle);
+            
+            document.querySelectorAll('.chart-type-checkbox').forEach(cb => cb.checked = false);
+            suggestedCharts.forEach(type => {
+                const checkbox = document.getElementById(`check-${type}`);
+                if (checkbox) checkbox.checked = true;
+            });
+
+            messageBox.textContent = "Data loaded. AI has suggested chart types. Auto-generating report in 2 seconds...";
+            chartSelectionCard.style.display = 'block';
+            updateTodoItem(0, 'done', 'Ready for report generation.');
+
+            setTimeout(() => {
+                generateReportBtn.click();
+            }, 2000);
+
+        } catch (err) {
+            messageBox.textContent = `Error loading data: ${err.message}`;
+            logDebug(`Initial load failed: ${err.message}`);
+            updateTodoItem(0, 'error', `Error: ${err.message}`);
+        } finally {
+            loadingDataTable.style.display = 'none';
+        }
+    }
+
+    // Setup Event Listeners
+    window.addEventListener('message', function(event) {
+        logDebug("Message received from parent page.");
+        if (event.data && event.data.type === "table_csv") {
+            logDebug("CSV data received:");
+            logDebug(event.data.csv);
+            logDebug(event.data.header);
+            const header = event.data.header || "AI Data Report";
+			const lines = header
+			  .split(/\r?\n/)         // Split into lines (handles \n or \r\n)
+			  .map(line => line.trim()) // Trim spaces/tabs from each line
+			  .filter(line => line);    // Remove empty lines
+            logDebug(lines);
+			const reportTitle = lines.join('\n') || "AI Data Report";
+            initialLoad(event.data.csv, reportTitle);
+        } else {
+            logDebug("Received message of unknown type:");
+            logDebug(JSON.stringify(event.data));
+        }
+    });
+
+    document.getElementById('demoBtn').onclick = function() {
+        const demoCsv = 'Product,Category,Stock,Sales_USD\nApples,Fruit,1500,22500\nBananas,Fruit,3000,18000\nCarrots,Vegetable,5000,12500\nBroccoli,Vegetable,2500,11250\nMilk,Dairy,1200,7200\nCheese,Dairy,800,9600';
+        const demoTitle = "Demonstration: Product Sales & Stock";
+        initialLoad(demoCsv, demoTitle);
+    };
+    
+    generateReportBtn.addEventListener('click', runReportGeneration);
+
+    regenerateExplanationBtn.addEventListener('click', async () => {
+    if (lastChartConfigs.length > 0) {
+        try {
+            const explanation = await aiAgentGenerateExplanation(lastChartConfigs, window.cleanDataCache, languageSelect.value);
+            renderExplanation(explanation);
+        } catch (err) {
+            alert('Failed to regenerate explanation.');
+            explanationEl.innerHTML = '<div class="alert alert-danger">Failed to generate summary.</div>';
+        }
+    }
+});
+
+    languageSelect.addEventListener('change', function() {
+        if (lastChartConfigs.length > 0 && explanationEl.innerHTML !== 'No data yet.') {
+            regenerateExplanationBtn.click();
+        }
+    });
+
+    // Initial setup
+    populateChartCheckboxes();
+
+    </script>
+</body>
+</html>
